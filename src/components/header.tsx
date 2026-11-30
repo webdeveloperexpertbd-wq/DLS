@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Menu, UserRound, BriefcaseBusiness, HeartHandshake, House, ShoppingBag, Users, Wrench, Sparkles } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, UserRound, HeartHandshake, House, ShoppingBag, Users, Sparkles } from "lucide-react";
 import { Location } from "./location";
 
 const serviceGroups = [
