@@ -1,1 +1,162 @@
-import Link from "next/link";import {ArrowRight,CheckCircle2,Clock3,HeartHandshake,ShieldCheck} from "lucide-react";import {services,siteContent} from "@/lib/content";export default function Home(){return <main><section className="bg-[linear-gradient(120deg,#f3faf5_0%,#fff_58%,#fff8e8_100%)] py-20 md:py-28"><div className="container grid items-center gap-12 md:grid-cols-[1.1fr_.9fr]"><div><div className="mb-5 inline-flex rounded-full bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-800">EVERYDAY HELPING, MADE SIMPLE</div><h1 className="max-w-2xl text-5xl font-black leading-[1.08] tracking-tight md:text-6xl">{siteContent.heroTitle}</h1><p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">{siteContent.heroText}</p><div className="mt-8 flex flex-wrap gap-3"><Link className="btn" href="/services">{siteContent.heroButton}<ArrowRight size={18}/></Link><Link className="btn bg-emerald-50 !text-emerald-800" href="/how-it-works">How it works</Link></div><div className="mt-8 flex flex-wrap gap-5 text-sm text-slate-600"><span className="flex items-center gap-2"><ShieldCheck size={17}/> Trust-focused</span><span className="flex items-center gap-2"><Clock3 size={17}/> Flexible booking</span><span className="flex items-center gap-2"><HeartHandshake size={17}/> Family support</span></div></div><div className="rounded-[32px] border border-emerald-100 bg-white p-6 shadow-xl md:p-8"><div className="text-sm font-bold text-emerald-800">FIND THE HELP YOU NEED</div><h2 className="mt-2 text-2xl font-bold">What can we help with today?</h2><form action="/services" className="mt-6 space-y-3"><input name="q" placeholder="Search a service" className="w-full rounded-xl border p-4"/><input name="location" placeholder="City or area" className="w-full rounded-xl border p-4"/><button className="btn w-full">Find assistance <ArrowRight size={17}/></button></form><p className="mt-4 text-xs text-slate-500">Explore services and request help that fits your schedule.</p></div></div></section><section className="section"><div className="container"><div className="mb-9 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-widest text-emerald-700">Explore services</p><h2 className="mt-2 text-3xl font-black md:text-4xl">Help for the things life brings.</h2></div><Link href="/services" className="font-bold text-emerald-700">View all services →</Link></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.map(s=><Link href="/services" key={s.title} className="card transition hover:-translate-y-1 hover:border-emerald-200"><div className="mb-5 grid size-12 place-items-center rounded-2xl bg-emerald-50 text-2xl text-emerald-700">{s.icon}</div><h3 className="text-lg font-bold">{s.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{s.description}</p><span className="mt-5 inline-flex text-sm font-bold text-emerald-700">Explore service →</span></Link>)}</div></div></section><section className="section bg-[#f5f8f6]"><div className="container grid gap-10 md:grid-cols-2 md:items-center"><div><p className="font-bold uppercase tracking-widest text-emerald-700">How it works</p><h2 className="mt-3 text-3xl font-black">Three simple steps to a helping hand.</h2><div className="mt-8 space-y-6">{["Choose the service you need","Find an assistant that fits your needs","Book your time and get support"].map((x,i)=><div className="flex gap-4" key={x}><div className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-700 font-bold text-white">{i+1}</div><h3 className="pt-2 font-bold">{x}</h3></div>)}</div></div><div className="card"><ShieldCheck size={36} className="text-emerald-700"/><h3 className="mt-4 text-2xl font-bold">Trust should come first.</h3><p className="mt-3 leading-7 text-slate-600">Designed around provider screening, transparent profiles, secure booking, customer support and clear reviews.</p><ul className="mt-5 space-y-3 text-sm">{["Identity and profile checks","Clear service details","Booking and support records"].map(x=><li key={x} className="flex items-center gap-2"><CheckCircle2 size={17} className="text-emerald-700"/>{x}</li>)}</ul><Link href="/safety" className="mt-6 inline-block font-bold text-emerald-700">Explore safety & trust →</Link></div></div></section><section className="section"><div className="container rounded-[28px] bg-[#0d6848] p-8 text-white md:p-14"><p className="font-bold uppercase tracking-widest text-emerald-100">Family booking</p><h2 className="mt-3 text-3xl font-black">A helping hand for the people you love.</h2><p className="mt-4 max-w-2xl leading-7 text-emerald-50/85">Arrange assistance for parents or family members, even when you live in another city or country. Share booking updates with authorized family members.</p><Link href="/family-booking" className="btn mt-7 bg-white !text-emerald-800">Learn about family booking →</Link></div></section><section className="section pt-0"><div className="container flex flex-col justify-between gap-6 rounded-3xl border p-8 md:flex-row md:items-center"><div><h2 className="text-2xl font-black">Have a skill that can help someone?</h2><p className="mt-2 text-slate-600">Join the DLS provider community and offer your services.</p></div><Link href="/become-a-provider" className="btn">Become a provider →</Link></div></section></main>}
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BriefcaseBusiness,
+  CalendarCheck,
+  CheckCircle2,
+  ClipboardList,
+  LayoutGrid,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { services } from "@/lib/content";
+
+const quickActions = [
+  {
+    eyebrow: "START WITH A TASK",
+    title: "Post for free",
+    description: "Describe what you need. Let the right people find you.",
+    href: "/signup",
+    action: "Post a task",
+    icon: ClipboardList,
+    tone: "mint",
+  },
+  {
+    eyebrow: "READY WHEN YOU ARE",
+    title: "Book a service",
+    description: "Explore everyday services and choose what suits you.",
+    href: "/services",
+    action: "Browse services",
+    icon: CalendarCheck,
+    tone: "gold",
+  },
+  {
+    eyebrow: "EXPLORE YOUR OPTIONS",
+    title: "Browse categories",
+    description: "Find the right kind of help for home, work and family.",
+    href: "/services",
+    action: "View categories",
+    icon: LayoutGrid,
+    tone: "lavender",
+  },
+];
+
+const popular = [
+  { title: "Personal Assistant", icon: "✦", href: "/services?category=personal-assistant" },
+  { title: "Companion Support", icon: "♡", href: "/services?category=companion-support" },
+  { title: "Shopping & Errands", icon: "⌖", href: "/services?category=shopping-errands" },
+  { title: "Home & Repairs", icon: "⌂", href: "/services?category=home-repairs" },
+  { title: "Daily Life Help", icon: "☼", href: "/services?category=daily-life" },
+  { title: "Family Support", icon: "♧", href: "/services?category=family-support" },
+];
+
+const steps = [
+  { n: "01", title: "Tell us what you need", text: "Choose a category or describe the help you are looking for." },
+  { n: "02", title: "Explore the right people", text: "Compare available support options and choose who feels right." },
+  { n: "03", title: "Connect and get it done", text: "Discuss the details and arrange help that fits your day." },
+];
+
+export default function Home() {
+  return (
+    <main className="overflow-hidden">
+      <section className="dla-hero">
+        <div className="dla-hero-glow dla-hero-glow-one" aria-hidden="true" />
+        <div className="dla-hero-glow dla-hero-glow-two" aria-hidden="true" />
+        <div className="container dla-hero-layout">
+          <aside className="quick-action-stack" aria-label="Quick ways to get help">
+            {quickActions.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <Link href={item.href} className={`quick-action-card quick-action-${item.tone}`} key={item.title}>
+                  <div className="quick-action-top">
+                    <span className="quick-action-icon"><Icon size={20} /></span>
+                    <span className="quick-action-number">0{index + 1}</span>
+                  </div>
+                  <span className="quick-action-eyebrow">{item.eyebrow}</span>
+                  <strong>{item.title}</strong>
+                  <p>{item.description}</p>
+                  <span className="quick-action-link">{item.action}<ArrowUpRight size={15} /></span>
+                </Link>
+              );
+            })}
+          </aside>
+
+          <section className="hero-search-card" aria-labelledby="hero-heading">
+            <div className="hero-search-topline">
+              <span className="hero-live-pill"><span /> EVERYDAY HELP, MADE SIMPLE</span>
+              <span className="hero-sparkle"><Sparkles size={18} /></span>
+            </div>
+            <h1 id="hero-heading">Make everyday life <span>easier.</span></h1>
+            <p className="hero-search-intro">From a helping hand at home to support for the people you love, find the help that fits your day.</p>
+            <form action="/services" className="hero-search-form">
+              <label className="hero-search-input">
+                <Search size={20} />
+                <span className="sr-only">What are you searching for?</span>
+                <input name="q" placeholder="What are you searching for?" />
+              </label>
+              <label className="hero-search-input hero-location-input">
+                <MapPin size={19} />
+                <span className="sr-only">Your location</span>
+                <input name="location" placeholder="Enter city or area" />
+              </label>
+              <button className="hero-search-button" type="submit">Find help <ArrowRight size={18} /></button>
+            </form>
+            <div className="hero-popular">
+              <span>Popular:</span>
+              {popular.slice(0, 4).map((item) => <Link href={item.href} key={item.title}>{item.title}</Link>)}
+            </div>
+            <div className="hero-trust-row">
+              <span><ShieldCheck size={16} /> People-first support</span>
+              <span><CheckCircle2 size={16} /> Flexible everyday help</span>
+            </div>
+          </section>
+
+          <aside className="people-search-card" aria-label="Find the right person">
+            <div className="people-card-heading">
+              <span className="people-card-icon"><Users size={21} /></span>
+              <span className="people-card-label">FIND YOUR PEOPLE</span>
+            </div>
+            <h2>Looking for a helping hand?</h2>
+            <p>Explore the people and support roles that can make your day a little easier.</p>
+            <Link href="/services?type=assistant" className="people-option people-option-primary">
+              <span className="people-option-icon"><UserRound size={19} /></span>
+              <span><strong>Find an assistant</strong><small>Personal and everyday support</small></span>
+              <ArrowUpRight size={17} />
+            </Link>
+            <Link href="/services?type=worker" className="people-option">
+              <span className="people-option-icon people-option-icon-gold"><BriefcaseBusiness size={19} /></span>
+              <span><strong>Find a worker</strong><small>Practical help for tasks and services</small></span>
+              <ArrowUpRight size={17} />
+            </Link>
+            <div className="people-card-foot"><ShieldCheck size={15} /> Choose support that feels right for you</div>
+          </aside>
+        </div>
+      </section>
+
+      <section className="section pt-20 md:pt-24">
+        <div className="container">
+          <div className="section-heading-row"><div><p className="section-kicker">BROWSE BY CATEGORY</p><h2 className="section-title">Explore the help you need.</h2><p className="section-intro">Start with a category. Find the right kind of everyday support for your plans, home and family.</p></div><Link href="/services" className="text-link hidden sm:inline-flex">All categories <ArrowUpRight size={17}/></Link></div>
+          <div className="category-browse-grid mt-9">{popular.map((item, index) => <Link href={item.href} key={item.title} className="category-browse-card"><span className={`category-browse-icon category-browse-icon-${index % 3}`}>{item.icon}</span><span className="category-browse-title">{item.title}</span><ArrowUpRight size={17} className="category-browse-arrow"/></Link>)}</div>
+        </div>
+      </section>
+
+      <section className="section bg-[#f6f9f7]">
+        <div className="container">
+          <div className="section-heading-row"><div><p className="section-kicker">WAYS WE CAN HELP</p><h2 className="section-title">Support for real life.</h2><p className="section-intro">Different days call for different kinds of help. Discover the support that fits your life.</p></div><Link href="/services" className="text-link hidden sm:inline-flex">Explore all services <ArrowUpRight size={17}/></Link></div>
+          <div className="service-grid mt-9">{services.map((service, index) => <Link href={`/services?category=${service.slug}`} key={service.title} className="service-tile group"><div className="flex items-start justify-between"><span className={`service-icon service-icon-${index % 3}`}>{service.icon}</span><ArrowUpRight size={19} className="mt-1 text-slate-400 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-emerald-700"/></div><h3 className="mt-6 text-lg font-bold text-slate-900">{service.title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{service.description}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-800">Explore category <span aria-hidden="true">→</span></span></Link>)}</div>
+        </div>
+      </section>
+
+      <section className="section"><div className="container grid gap-12 md:grid-cols-[.8fr_1.2fr] md:items-center"><div><p className="section-kicker">HOW DLA WORKS</p><h2 className="section-title">Getting a helping hand should feel easy.</h2><p className="section-intro mt-4">A clear path from the first search to the support you need.</p><Link href="/how-it-works" className="btn btn-primary mt-7">How it works <ArrowRight size={17}/></Link></div><div className="steps-list">{steps.map((step) => <div className="step-row" key={step.n}><span className="step-number">{step.n}</span><div><h3>{step.title}</h3><p>{step.text}</p></div><CheckCircle2 className="step-check" size={20}/></div>)}</div></div></section>
+
+      <section className="section bg-[#f6f9f7]"><div className="container"><div className="family-panel"><div className="family-copy"><p className="section-kicker !text-amber-200">A LITTLE CLOSER, EVEN FROM FAR AWAY</p><h2>Care for your family.<br/><span>Peace of mind for you.</span></h2><p>Live in another city or country? Explore ways to arrange everyday assistance for the people who matter to you.</p><Link href="/family-booking" className="btn btn-light mt-7">Discover family booking <ArrowRight size={17}/></Link></div><div className="family-art" aria-hidden="true"><div className="family-ring ring-one"/><div className="family-ring ring-two"/><div className="family-heart">♡</div><span className="family-caption caption-one">A thoughtful gesture</span><span className="family-caption caption-two">Across any distance</span></div></div></div></section>
+
+      <section className="section pt-0"><div className="container"><div className="provider-panel"><div><p className="section-kicker">FOR PEOPLE WHO MAKE A DIFFERENCE</p><h2 className="text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">Your skills can make someone’s day easier.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">Offer your time, experience and practical skills to people looking for everyday support.</p></div><Link href="/become-a-provider" className="btn btn-primary shrink-0">Become a provider <ArrowUpRight size={17}/></Link></div></div></section>
+    </main>
+  );
+}
