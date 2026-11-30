@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { ArrowRight, Search, UserRound } from "lucide-react";
 import { services } from "@/lib/content";
@@ -9,7 +8,8 @@ export default async function Services({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const query = (params.q || "").trim().toLowerCase();
   const category = (params.category || "").trim().toLowerCase();
-  const assistantMode = params.type === "assistant";
+  const peopleMode = params.type === "assistant" || params.type === "worker";
+  const peopleLabel = params.type === "worker" ? "worker" : "assistant";
   const filtered = services.filter((service) => {
     const matchesCategory = !category || service.slug === category;
     const matchesQuery = !query || `${service.title} ${service.description}`.toLowerCase().includes(query);
@@ -18,14 +18,14 @@ export default async function Services({ searchParams }: { searchParams: Promise
 
   return (
     <main className="container section">
-      <p className="font-bold uppercase tracking-widest text-emerald-700">{assistantMode ? "Find people who can help" : "DLA marketplace"}</p>
-      <h1 className="mt-2 text-4xl font-black">{assistantMode ? "Find the right person" : "Explore everyday support"}</h1>
-      <p className="mt-3 max-w-2xl text-slate-600">{assistantMode ? "Choose the kind of support or skill you need. Provider discovery will grow here as profiles become available." : "Browse practical, personal and family support for everyday life."}</p>
+      <p className="font-bold uppercase tracking-widest text-emerald-700">{peopleMode ? `Explore ${peopleLabel} support` : "DLA marketplace"}</p>
+      <h1 className="mt-2 text-4xl font-black">{peopleMode ? `Find the right ${peopleLabel}` : "Explore everyday support"}</h1>
+      <p className="mt-3 max-w-2xl text-slate-600">{peopleMode ? `Browse the kinds of support a ${peopleLabel} can provide. Individual provider profiles and live availability will be added as the provider marketplace is built.` : "Browse practical, personal and family support for everyday life."}</p>
       <form action="/services" className="mt-7 grid gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:grid-cols-[1fr_1fr_auto]">
-        {assistantMode && <input type="hidden" name="type" value="assistant" />}
-        <label className="search-field"><Search size={18}/><span className="sr-only">Search</span><input name="q" defaultValue={params.q || ""} placeholder={assistantMode ? "Search by skill or support type" : "What kind of help do you need?"}/></label>
+        {peopleMode && <input type="hidden" name="type" value={params.type} />}
+        <label className="search-field"><Search size={18}/><span className="sr-only">Search</span><input name="q" defaultValue={params.q || ""} placeholder={peopleMode ? "Search by skill or support type" : "What kind of help do you need?"}/></label>
         <label className="search-field"><span className="sr-only">Location</span><input name="location" defaultValue={params.location || ""} placeholder="City or area"/></label>
-        <button className="btn btn-primary"><span>{assistantMode ? "Search people" : "Search services"}</span><ArrowRight size={17}/></button>
+        <button className="btn btn-primary"><span>{peopleMode ? "Explore support" : "Search services"}</span><ArrowRight size={17}/></button>
       </form>
       {query && <p className="mt-6 text-sm text-slate-500">Showing category matches for <strong className="text-slate-800">“{params.q}”</strong></p>}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
