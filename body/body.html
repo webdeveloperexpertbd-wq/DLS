@@ -133,6 +133,35 @@
   </div>
 </section>
 
+
+<section class="dla-request-page" id="post_request" hidden aria-labelledby="dla-request-title">
+ <div class="dla-request-shell">
+  <div class="dla-request-intro"><a class="dla-service-back" href="#account-home">← Back to dashboard</a><span class="account-eyebrow">GET THE HELP YOU NEED</span><h1 id="dla-request-title">Post a Request</h1><p>Tell us what you need. DLA will help connect your request with the right service providers.</p></div>
+  <form id="dla-request-form" class="dla-request-form">
+   <section class="dla-request-card">
+    <div class="dla-request-card-heading"><span>✳</span><div><h2>What help are you looking for?</h2><p>A few details will help providers understand your request.</p></div></div>
+    <label>Request Title<input name="title" required maxlength="120" placeholder="e.g. Need help with home cleaning"></label>
+    <label>Service Category<select name="category" required><option value="">Loading categories…</option></select></label>
+    <label>Describe what you need<textarea name="description" required rows="5" maxlength="3000" placeholder="Explain the task, what needs to be done and any important details…"></textarea></label>
+    <div class="dla-request-two-col"><label>When do you need it?<select name="urgency"><option value="flexible">Flexible</option><option value="within_week">Within a week</option><option value="within_48_hours">Within 48 hours</option><option value="urgent">As soon as possible</option></select></label><label>Service preference<select name="service_mode"><option value="onsite">On-site</option><option value="online">Online / Remote</option><option value="both">Either is fine</option></select></label></div>
+   </section>
+   <section class="dla-request-card">
+    <div class="dla-request-card-heading"><span>⌖</span><div><h2>Where do you need help?</h2><p>Share your service area. Your full street address is not shown publicly.</p></div></div>
+    <label>Country<select name="country" required><option value="">Select country</option><option value="Bangladesh">Bangladesh</option><option value="India">India</option><option value="United States">United States</option><option value="United Kingdom">United Kingdom</option><option value="United Arab Emirates">United Arab Emirates</option><option value="Saudi Arabia">Saudi Arabia</option><option value="Other">Other</option></select></label>
+    <div class="dla-request-two-col"><label>City / District<input name="city" required maxlength="100" placeholder="e.g. Dhaka"></label><label>Area / Locality<input name="area" maxlength="120" placeholder="e.g. Savar, Ashulia"></label></div>
+    <label>Street address <span class="dla-request-optional">(Optional — private)</span><input name="address_line" maxlength="220" autocomplete="street-address" placeholder="House, road or nearby landmark"></label>
+   </section>
+   <section class="dla-request-card">
+    <div class="dla-request-card-heading"><span>৳</span><div><h2>Budget &amp; contact</h2><p>Set an estimated budget or let providers make an offer.</p></div></div>
+    <div class="dla-request-two-col"><label>Estimated Budget<input name="budget" type="number" min="0" step="0.01" placeholder="Optional"></label><label>Currency<select name="currency"><option value="BDT">BDT — Bangladeshi Taka</option><option value="USD">USD — US Dollar</option><option value="GBP">GBP — British Pound</option><option value="EUR">EUR — Euro</option><option value="INR">INR — Indian Rupee</option><option value="AED">AED — UAE Dirham</option><option value="SAR">SAR — Saudi Riyal</option><option value="CAD">CAD — Canadian Dollar</option><option value="AUD">AUD — Australian Dollar</option></select></label></div>
+    <label>Contact Number<input name="contact_phone" type="tel" maxlength="30" placeholder="Optional phone number"></label>
+    <p class="dla-request-privacy"><span>◇</span> Your request will be reviewed before it is made available to relevant providers. Private address details are only visible to you and authorized administrators.</p>
+    <div class="dla-request-submit-row"><p id="dla-request-status" role="status" aria-live="polite"></p><button class="dla-request-submit" type="submit">Submit Request <span>→</span></button></div>
+   </section>
+  </form>
+ </div>
+</section>
+
 <section class="dla-service-page" id="offer-service" hidden aria-labelledby="dla-service-title">
  <div class="dla-service-shell">
   <div class="dla-service-intro"><a class="dla-service-back" href="#account-home">← Back to dashboard</a><span class="account-eyebrow">GROW WITH DLA</span><h1 id="dla-service-title">Post a Service</h1><p>Complete three simple steps to introduce your service to customers worldwide.</p></div>
