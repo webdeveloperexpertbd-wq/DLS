@@ -89,7 +89,7 @@
       document.title=(route==="signup"?"Create account":"Log in")+" | DLA — Daily Life Assistant";
     }else{
       existingAuth?.remove();
-      main.querySelectorAll(".home-page,.account-home,.find-jobs-page").forEach(section=>{section.hidden=false;});
+      main.querySelectorAll(".home-page,.account-home,.find-jobs-page").forEach(section=>{if(section.matches(".account-home"))section.hidden=!currentUser;else if(section.matches(".home-page"))section.hidden=!!currentUser;else section.hidden=true;});
       document.title="DLA — Daily Life Assistant";
     }
   }
