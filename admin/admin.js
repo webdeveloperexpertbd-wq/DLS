@@ -1,7 +1,7 @@
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const loginView=$("#login-view"),appView=$("#app-view"),notice=$("#global-notice");
-let db=null,editingCategory=null,editingLanguage=null,mediaTarget=null,adminUserId=null;
+let db=null,dbReadyPromise=null,editingCategory=null,editingLanguage=null,mediaTarget=null,adminUserId=null;
 const slots=[["hero-cover","Main hero image","Large homepage hero background","1920 × 1080 px","16:9 landscape · JPG/WebP · keep the main subject near the centre"],["hero-post-service","Post your service","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"],["hero-book-service","Book a service","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"],["hero-book-assistant","Book an assistant","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"]];
 const say=(message,error=false)=>{notice.hidden=false;notice.textContent=message;notice.style.background=error?"#fff0ef":"#eaf7ef";notice.style.color=error?"#a43f38":"#176a49";};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -37,7 +37,7 @@ async function start(){
     if(event==="SIGNED_OUT"){appView.hidden=true;loginView.hidden=false;}
   });
 }
-$("#login-form").addEventListener("submit",async e=>{e.preventDefault();if(needConfig())return;if(!db){$("#login-notice").textContent="Supabase is still connecting. Please refresh and try again.";return;}const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#login-notice").textContent=error.message;return;}const {data:admin,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(roleError||!admin){await db.auth.signOut();$("#login-notice").textContent="This account does not have DLA administrator permission.";return;}showApp(data.user);});
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();if(needConfig())return;const submitButton=e.currentTarget.querySelector('button[type="submit"]');submitButton.disabled=true;submitButton.textContent="Connecting…";try{if(dbReadyPromise)await dbReadyPromise;if(!db)throw new Error("Supabase connection is not ready. Please reload the page and try again.");const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#login-notice").textContent=error.message;return;}const {data:admin,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(roleError||!admin){await db.auth.signOut();$("#login-notice").textContent=roleError?"Could not verify administrator access: "+roleError.message:"This account does not have DLA administrator permission.";return;}showApp(data.user);}catch(error){$("#login-notice").textContent=error.message||String(error);}finally{submitButton.disabled=false;submitButton.textContent="Sign in to CMS";}});
 $("#logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
 const serviceViews=["find-services","post_request","offer-service","my-services","my-bookings"];
 const viewTitles={overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content","find-services":"Find Services","post_request":"Post a Request","offer-service":"Post a Service","my-services":"My Services","my-bookings":"My Bookings"};
@@ -222,5 +222,5 @@ $("#service-prev").onclick=()=>{if(servicePage>0){servicePage--;loadServices();}
 $("#service-next").onclick=()=>{if(serviceRows.length===SERVICE_PAGE_SIZE){servicePage++;loadServices();}};
 $("[data-service-close]").onclick=()=>$("#service-detail-dialog").close();
 
-start().catch(e=>$("#login-notice").textContent="Connection error: "+(e.message||String(e)));
+dbReadyPromise=start().catch(e=>{$("#login-notice").textContent="Connection error: "+(e.message||String(e));});
 })();
