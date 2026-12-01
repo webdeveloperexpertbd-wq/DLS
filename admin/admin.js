@@ -44,6 +44,7 @@ const viewTitles={overview:"Overview",categories:"Header categories",languages:"
 function navigate(view){
  $$(".view").forEach(v=>v.hidden=v.id!=="view-"+view);
  if(view==="find-services")loadServiceCategories();
+ if(view==="post_request")loadPostRequests();
  $$(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $$(".side-sublink").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  const inServiceGroup=serviceViews.includes(view);
@@ -90,6 +91,49 @@ $("#service-category-form").onsubmit=async e=>{
  $("#service-category-dialog").close();say("Service category saved. Website form and discovery cards now use this list.");loadServiceCategories();
 };
 $("[data-service-category-close]").onclick=()=>$("#service-category-dialog").close();
+
+let requestRows=[],requestProfiles={},activeRequest=null;
+async function loadPostRequests(){
+ const body=$("#request-table-body");if(!body)return;body.innerHTML='<tr><td colspan="6">Loading customer requests…</td></tr>';
+ try{
+  const {data,error}=await db.from("dla_post_requests").select("*").order("created_at",{ascending:false});if(error)throw error;
+  requestRows=data||[];
+  const ids=[...new Set(requestRows.map(x=>x.customer_id).filter(Boolean))];
+  requestProfiles={};
+  if(ids.length){const {data:profiles,error:profileError}=await db.from("dla_profiles").select("user_id,full_name,phone").in("user_id",ids);if(!profileError)(profiles||[]).forEach(p=>requestProfiles[p.user_id]=p);}
+  renderPostRequests();
+ }catch(error){body.innerHTML='<tr><td colspan="6">Could not load requests. Apply supabase/post-request-migration.sql. '+esc(error.message)+'</td></tr>';say("Could not load Post a Request submissions: "+error.message,true);}
+}
+function renderPostRequests(){
+ const filter=$("#request-filter")?.value||"all",search=($("#request-search")?.value||"").trim().toLowerCase();
+ const rows=requestRows.filter(x=>(filter==="all"||x.status===filter)&&[x.title,x.category,x.id,x.customer_id,requestProfiles[x.customer_id]?.full_name,requestProfiles[x.customer_id]?.phone].join(" ").toLowerCase().includes(search));
+ $("#request-total").textContent=requestRows.length;
+ $("#request-pending").textContent=requestRows.filter(x=>x.status==="pending_review").length;
+ $("#request-approved").textContent=requestRows.filter(x=>x.status==="approved").length;
+ $("#request-closed").textContent=requestRows.filter(x=>["rejected","closed"].includes(x.status)).length;
+ $("#request-table-body").innerHTML=rows.length?rows.map(x=>{const p=requestProfiles[x.customer_id]||{};return '<tr><td><b>'+esc(x.title)+'</b><small>'+esc(x.category)+' · '+esc(x.city)+', '+esc(x.country)+'</small></td><td>'+esc(p.full_name||"Customer")+'<small>'+esc(x.customer_id)+'</small></td><td><code>'+esc(x.id)+'</code></td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><span class="status '+(x.status==="approved"?"":"off")+'">'+esc(x.status.replace("_"," "))+'</span></td><td><button class="small-btn" data-open-request="'+esc(x.id)+'">Review</button></td></tr>';}).join(""):'<tr><td colspan="6">No requests match this filter.</td></tr>';
+ $("[data-open-request]").forEach(b=>b.onclick=()=>openRequestDetail(requestRows.find(x=>x.id===b.dataset.openRequest)));
+}
+function openRequestDetail(row){
+ if(!row)return;activeRequest=row;const p=requestProfiles[row.customer_id]||{};
+ $("#request-detail-title").textContent=row.title;
+ $("#request-detail-content").innerHTML='<div class="request-detail-grid"><p><b>Category</b><span>'+esc(row.category)+'</span></p><p><b>Customer</b><span>'+esc(p.full_name||"Customer")+'</span></p><p><b>Customer ID</b><span>'+esc(row.customer_id)+'</span></p><p><b>Submitted</b><span>'+new Date(row.created_at).toLocaleString()+'</span></p><p><b>Urgency</b><span>'+esc(row.urgency.replaceAll("_"," "))+'</span></p><p><b>Service preference</b><span>'+esc(row.service_mode)+'</span></p><p><b>Location</b><span>'+esc([row.area,row.city,row.country].filter(Boolean).join(", "))+'</span></p><p><b>Budget</b><span>'+esc(row.budget===null?"Open to offers":row.currency+" "+Number(row.budget).toLocaleString())+'</span></p><p><b>Contact</b><span>'+esc(row.contact_phone||p.phone||"Not provided")+'</span></p><p><b>Private street address</b><span>'+esc(row.address_line||"Not provided")+'</span></p></div><div class="request-detail-description"><b>Request details</b><p>'+esc(row.description).replaceAll("\n","<br>")+'</p></div><p class="request-review-current">Current status: <b>'+esc(row.status)+'</b></p>';
+ $("#request-review-note").value=row.reviewer_note||"";
+ $("#request-detail-dialog").showModal();
+}
+async function updateRequestStatus(status){
+ if(!activeRequest)return;const buttons=$("#request-detail-dialog [data-request-status]");buttons.forEach(b=>b.disabled=true);
+ const note=$("#request-review-note").value.trim();
+ const {error}=await db.from("dla_post_requests").update({status,reviewer_note:note||null,reviewed_by:currentAdmin?.id||null,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",activeRequest.id);
+ buttons.forEach(b=>b.disabled=false);if(error){say("Could not update request: "+error.message,true);return;}
+ $("#request-detail-dialog").close();say("Request status updated to "+status+".");loadPostRequests();
+}
+$("#refresh-requests")?.addEventListener("click",loadPostRequests);
+$("#request-filter")?.addEventListener("change",renderPostRequests);
+$("#request-search")?.addEventListener("input",renderPostRequests);
+$("#request-detail-dialog")?.querySelector("[data-request-close]")?.addEventListener("click",()=>$("#request-detail-dialog").close());
+$("[data-request-status]").forEach(b=>b.addEventListener("click",()=>updateRequestStatus(b.dataset.requestStatus)));
+
 async function loadLanguages(){try{const {data:rows,error}=await db.from("dla_languages").select("*").order("name",{ascending:true});if(error)throw error;$("#stat-languages").textContent=rows.filter(x=>x.is_active).length;$("#language-list").innerHTML=rows.length?rows.map(x=>`<div class="data-row"><div class="row-main"><b>${esc(x.name)} ${x.is_default?'<span class="status">Default</span>':""}</b><small>${esc(x.native_name||x.code)} · ${esc(x.code)}</small></div><span class="status ${x.is_active?"":"off"}">${x.is_active?"Enabled":"Disabled"}</span><div class="row-actions"><button class="small-btn" data-edit-lang="${x.id}">Edit</button><button class="small-btn danger" data-delete-lang="${x.id}">Delete</button></div></div>`).join(""):'<div class="empty">Add the languages your website should support.</div>';$$("[data-edit-lang]").forEach(b=>b.onclick=()=>editLanguage(rows.find(x=>x.id===b.dataset.editLang)));$$("[data-delete-lang]").forEach(b=>b.onclick=()=>removeRow("dla_languages",b.dataset.deleteLang,loadLanguages));}catch(e){say("Could not load languages: "+e.message,true);}}
 function editLanguage(row){editingLanguage=row||null;const f=$("#language-form");f.reset();$("#language-dialog-title").textContent=row?"Edit language":"Add language";for(const k of ["id","name","code","native_name","is_active","is_default"])if(row&&f.elements[k])f.elements[k].type==="checkbox"?f.elements[k].checked=row[k]:f.elements[k].value=row[k]??"";if(!row){f.elements.is_active.checked=true;}$("#language-dialog").showModal();}
 $("#add-language").onclick=()=>editLanguage(null);$("#language-form").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.is_active=f.elements.is_active.checked;d.is_default=f.elements.is_default.checked;delete d.id;const {error}=await db.from("dla_languages").upsert(editingLanguage?{...d,id:editingLanguage.id}:d);if(error){say(error.message,true);return;}if(d.is_default)await db.from("dla_languages").update({is_default:false}).neq("code",d.code);$("#language-dialog").close();say("Language settings saved.");loadLanguages();};
