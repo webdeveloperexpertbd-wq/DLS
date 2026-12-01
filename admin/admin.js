@@ -6,15 +6,22 @@ let db=null,dbReadyPromise=null,editingCategory=null,editingLanguage=null,mediaT
 const slots=[["hero-cover","Main hero image","Large homepage hero background","1920 × 1080 px","16:9 landscape · JPG/WebP · keep the main subject near the centre"],["hero-post-service","Post your service","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"],["hero-book-service","Book a service","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"],["hero-book-assistant","Book an assistant","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"]];
 const say=(message,error=false)=>{notice.hidden=false;notice.textContent=message;notice.style.background=error?"#fff0ef":"#eaf7ef";notice.style.color=error?"#a43f38":"#176a49";};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const config=window.DLA_SUPABASE_CONFIG||{};
-function needConfig(){return !config.url||!config.anonKey||!window.supabase;}
+function getConfig(){return window.DLA_SUPABASE_CONFIG||{};}
+function needConfig(){const config=getConfig();return !config.url||!config.anonKey||!window.supabase;}
 function showApp(user){adminUserId=user?.id||null;loginView.hidden=true;appView.hidden=false;$("#admin-email").textContent=user.email||"Administrator";loadAll();}
 async function start(){
   $("#login-notice").textContent="Connecting securely to DLA...";
-  if(needConfig()){
-    $("#login-notice").textContent="Supabase client/config was not loaded. Refresh the page; if this continues, check the Supabase CDN connection and config/supabase.js.";
-    return;
+  let config=getConfig(),attempts=0;
+  while(needConfig()&&attempts<100){
+    await new Promise(resolve=>setTimeout(resolve,100));
+    config=getConfig();attempts++;
   }
+  if(needConfig()){
+    const message="Supabase could not load. Check your internet connection and allow the Supabase CDN, then refresh this page.";
+    $("#login-notice").textContent=message;
+    throw new Error(message);
+  }
+  config=getConfig();
   db=window.supabase.createClient(config.url,config.anonKey,{auth:{storageKey:"dla-admin-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const sessionCheck=await Promise.race([
     db.auth.getSession(),
@@ -38,7 +45,7 @@ async function start(){
     if(event==="SIGNED_OUT"){appView.hidden=true;loginView.hidden=false;}
   });
 }
-$("#login-form").addEventListener("submit",async e=>{e.preventDefault();if(needConfig())return;const submitButton=e.currentTarget.querySelector('button[type="submit"]');submitButton.disabled=true;submitButton.textContent="Connecting…";try{if(dbReadyPromise)await dbReadyPromise;if(!db)throw new Error("Supabase connection is not ready. Please reload the page and try again.");const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#login-notice").textContent=error.message;return;}const {data:admin,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(roleError||!admin){await db.auth.signOut();$("#login-notice").textContent=roleError?"Could not verify administrator access: "+roleError.message:"This account does not have DLA administrator permission.";return;}showApp(data.user);}catch(error){$("#login-notice").textContent=error.message||String(error);}finally{submitButton.disabled=false;submitButton.textContent="Sign in to CMS";}});
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();const submitButton=e.currentTarget.querySelector('button[type="submit"]');submitButton.disabled=true;submitButton.textContent="Connecting…";try{if(dbReadyPromise)await dbReadyPromise;if(!db)throw new Error("Supabase client was not initialized. Refresh the page after checking your internet connection.");const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#login-notice").textContent=error.message;return;}const {data:admin,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(roleError||!admin){await db.auth.signOut();$("#login-notice").textContent=roleError?"Could not verify administrator access: "+roleError.message:"This account does not have DLA administrator permission.";return;}showApp(data.user);}catch(error){$("#login-notice").textContent=error.message||String(error);}finally{submitButton.disabled=false;submitButton.textContent="Sign in to CMS";}});
 $("#logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
 const serviceViews=["find-services","post_request","offer-service","my-services","my-bookings"];
 const viewTitles={overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content","find-services":"Find Services","post_request":"Post a Request","offer-service":"Post a Service","my-services":"My Services","my-bookings":"My Bookings"};
