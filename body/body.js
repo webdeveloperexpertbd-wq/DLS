@@ -35,6 +35,33 @@
     const profilePage=mount.querySelector("#my-profile");
     const settingsPage=mount.querySelector("#account-settings");
 
+
+    const requestPage=mount.querySelector("#post_request");
+    const requestForm=mount.querySelector("#dla-request-form");
+    const requestStatus=mount.querySelector("#dla-request-status");
+    async function loadRequestCategories(){
+      if(!accountClient)return;
+      const {data,error}=await accountClient.from("dla_service_categories").select("name").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
+      requestForm.elements.category.innerHTML=error?'<option value="">Categories unavailable</option>':'<option value="">Choose a category</option>'+(data||[]).map(x=>'<option value="'+accountSafe(x.name)+'">'+accountSafe(x.name)+'</option>').join("");
+    }
+    async function submitRequest(event){
+      event.preventDefault();
+      if(!accountUser||!accountClient){requestStatus.textContent="Please sign in before submitting a request.";return;}
+      if(!requestForm.reportValidity())return;
+      const fd=new FormData(requestForm),budgetRaw=String(fd.get("budget")||"").trim(),budget=budgetRaw===""?null:Number(budgetRaw);
+      if(budget!==null&&(!Number.isFinite(budget)||budget<0)){requestStatus.textContent="Please enter a valid budget.";return;}
+      const submit=requestForm.querySelector('[type="submit"]');submit.disabled=true;requestStatus.textContent="Submitting your request…";
+      const payload={customer_id:accountUser.id,title:String(fd.get("title")||"").trim(),description:String(fd.get("description")||"").trim(),category:String(fd.get("category")||""),urgency:String(fd.get("urgency")||"flexible"),service_mode:String(fd.get("service_mode")||"onsite"),country:String(fd.get("country")||""),city:String(fd.get("city")||"").trim(),area:String(fd.get("area")||"").trim(),address_line:String(fd.get("address_line")||"").trim(),budget,currency:String(fd.get("currency")||"BDT"),contact_phone:String(fd.get("contact_phone")||"").trim(),status:"pending_review"};
+      try{
+        const {error}=await accountClient.from("dla_post_requests").insert(payload);
+        if(error)throw error;
+        requestForm.reset();requestStatus.textContent="Your request has been submitted successfully and is waiting for DLA review.";
+        requestPage.querySelector(".dla-request-shell").scrollIntoView({behavior:"smooth",block:"start"});
+      }catch(error){requestStatus.textContent=error.message||"Your request could not be submitted. Please check that the Post a Request migration has been applied.";console.error("DLA request submission failed:",error);}
+      finally{submit.disabled=false;}
+    }
+    requestForm.addEventListener("submit",submitRequest);
+
     const servicePage=mount.querySelector("#offer-service");
     const myServicesPage=mount.querySelector("#my-services");
     let editingServiceId=null,existingServiceImages=[];
@@ -77,7 +104,7 @@
     serviceStepButtons.forEach(button=>button.addEventListener("click",()=>{const target=Number(button.dataset.serviceStep);if(target<=serviceStep){showServiceStep(target);return;}for(let step=serviceStep;step<target;step++){if(!validateServiceStep(step))return;}showServiceStep(target);}));
     serviceForm.querySelectorAll("[data-service-next]").forEach(button=>button.addEventListener("click",()=>{if(validateServiceStep(serviceStep))showServiceStep(Number(button.dataset.serviceNext));}));
     serviceForm.querySelectorAll("[data-service-back]").forEach(button=>button.addEventListener("click",()=>showServiceStep(Number(button.dataset.serviceBack))));
-    function setServiceVisibility(route,signed){const offer=route==="offer-service"&&signed,owned=route==="my-services"&&signed;servicePage.hidden=!offer;myServicesPage.hidden=!owned;if(offer&&accountUser&&!editingServiceId&&!serviceForm.dataset.initialized){resetServiceForm();serviceForm.dataset.initialized="true";}if(owned)loadMyServices();}
+    function setServiceVisibility(route,signed){const offer=route==="offer-service"&&signed,owned=route==="my-services"&&signed,request=route==="post_request"&&signed;servicePage.hidden=!offer;myServicesPage.hidden=!owned;requestPage.hidden=!request;if(request)loadRequestCategories();if(offer&&accountUser&&!editingServiceId&&!serviceForm.dataset.initialized){resetServiceForm();serviceForm.dataset.initialized="true";}if(owned)loadMyServices();}
     const countryField=serviceForm.elements.country;
     const bangladeshFields=serviceForm.querySelector(".dla-bangladesh-address");
     function updateCountryFields(){const isBD=/^bangladesh$/i.test(countryField.value.trim());bangladeshFields.hidden=!isBD;serviceForm.elements.thana_upazila.required=isBD;serviceForm.elements.post_office.required=isBD;serviceForm.elements.district_county.required=isBD;serviceForm.elements.postal_code.required=isBD;serviceForm.elements.state_region.required=false;serviceForm.elements.thana_upazila.placeholder=isBD?"Thana / Upazila":"Thana / Upazila (Bangladesh only)";}
@@ -317,7 +344,7 @@
       const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
       heading.textContent=greeting+", "+metadataName+"!";
     }
-    function setAccountState(user){const wasSignedIn=!!accountUser;accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;const settingsRoute=route==="account-settings"&&signed;const serviceRoute=route==="offer-service"&&signed;const myServicesRoute=route==="my-services"&&signed;accountHome.hidden=!signed||authRoute||profileRoute||settingsRoute||serviceRoute||myServicesRoute;profilePage.hidden=!signed||!profileRoute;settingsPage.hidden=!signed||!settingsRoute;homePage.hidden=authRoute||signed||profileRoute||settingsRoute||serviceRoute||myServicesRoute;moveSearchForAccount(signed);setServiceVisibility(route,signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);if(settingsRoute)fillSettings(user);}}
+    function setAccountState(user){const wasSignedIn=!!accountUser;accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;const settingsRoute=route==="account-settings"&&signed;const serviceRoute=route==="offer-service"&&signed;const myServicesRoute=route==="my-services"&&signed;const requestRoute=route==="post_request"&&signed;accountHome.hidden=!signed||authRoute||profileRoute||settingsRoute||serviceRoute||myServicesRoute||requestRoute;profilePage.hidden=!signed||!profileRoute;settingsPage.hidden=!signed||!settingsRoute;homePage.hidden=authRoute||signed||profileRoute||settingsRoute||serviceRoute||myServicesRoute||requestRoute;moveSearchForAccount(signed);setServiceVisibility(route,signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);if(settingsRoute)fillSettings(user);}}
 
     function fillPersonalProfile(user){
       if(!user||!profilePage)return;
