@@ -1,13 +1,13 @@
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const loginView=$("#login-view"),appView=$("#app-view"),notice=$("#global-notice");
-let db=null,editingCategory=null,editingLanguage=null,mediaTarget=null;
+let db=null,editingCategory=null,editingLanguage=null,mediaTarget=null,adminUserId=null;
 const slots=[["hero-cover","Main hero image","Large homepage hero background","1920 × 1080 px","16:9 landscape · JPG/WebP · keep the main subject near the centre"],["hero-post-service","Post your service","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"],["hero-book-service","Book a service","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"],["hero-book-assistant","Book an assistant","Left hero action card","1200 × 800 px","3:2 landscape · JPG/WebP · keep the left 55% clear for text; place the subject on the right"]];
 const say=(message,error=false)=>{notice.hidden=false;notice.textContent=message;notice.style.background=error?"#fff0ef":"#eaf7ef";notice.style.color=error?"#a43f38":"#176a49";};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const config=window.DLA_SUPABASE_CONFIG||{};
 function needConfig(){return !config.url||!config.anonKey||!window.supabase;}
-function showApp(user){loginView.hidden=true;appView.hidden=false;$("#admin-email").textContent=user.email||"Administrator";loadAll();}
+function showApp(user){adminUserId=user?.id||null;loginView.hidden=true;appView.hidden=false;$("#admin-email").textContent=user.email||"Administrator";loadAll();}
 async function start(){
   $("#login-notice").textContent="Connecting securely to DLA...";
   if(needConfig()){
@@ -124,7 +124,7 @@ function openRequestDetail(row){
 async function updateRequestStatus(status){
  if(!activeRequest)return;const buttons=$("#request-detail-dialog [data-request-status]");buttons.forEach(b=>b.disabled=true);
  const note=$("#request-review-note").value.trim();
- const {error}=await db.from("dla_post_requests").update({status,reviewer_note:note||null,reviewed_by:currentAdmin?.id||null,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",activeRequest.id);
+ const {error}=await db.from("dla_post_requests").update({status,reviewer_note:note||null,reviewed_by:adminUserId,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",activeRequest.id);
  buttons.forEach(b=>b.disabled=false);if(error){say("Could not update request: "+error.message,true);return;}
  $("#request-detail-dialog").close();say("Request status updated to "+status+".");loadPostRequests();
 }
