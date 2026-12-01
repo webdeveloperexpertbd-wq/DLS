@@ -454,6 +454,7 @@
     });
 
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
+    window.addEventListener("hashchange",()=>setAccountState(accountUser));
     if(window.DLA_CURRENT_USER)setAccountState(window.DLA_CURRENT_USER);
 
     form.addEventListener("submit",e=>{e.preventDefault();accountVisible=10;loadAccountPosts();});
